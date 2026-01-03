@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dockline - Modern Local Development Environment</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Fallback styles if CSS doesn't load */
+        body {
+            background: #0a0e27;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .loading {
+            text-align: center;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Title Bar -->
+        <div class="title-bar" id="titleBar">
+            <div class="title-bar-left">
+                <div class="logo">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="title-text">
+                    <span class="app-name">Dockline</span>
+                    <span class="app-version">v1.0.0</span>
+                </div>
+            </div>
+            <div class="title-bar-right">
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">Ready</span>
+                </div>
+                <div class="window-controls">
+                    <button class="window-control-btn" id="minimizeBtn">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button class="window-control-btn" id="maximizeBtn">
+                        <i class="fas fa-square"></i>
+                    </button>
+                    <button class="window-control-btn close" id="closeBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn active" data-view="builder">
+                <i class="fas fa-tools"></i>
+                <span>Builder Beta</span>
+            </button>
+            <button class="nav-btn" data-view="cron">
+                <i class="fas fa-clock"></i>
+                <span>Cron Job</span>
+            </button>
+            <button class="nav-btn" data-view="terminal">
+                <i class="fas fa-terminal"></i>
+                <span>Terminal</span>
+            </button>
+            <button class="nav-btn" data-view="modules">
+                <i class="fas fa-puzzle-piece"></i>
+                <span>Modules</span>
+            </button>
+            <button class="nav-btn" data-view="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Services -->
+            <div class="left-panel">
+                <div class="panel-header">
+                    <i class="fas fa-server"></i>
+                    <span>Services</span>
+                </div>
+
+                <!-- Apache Service -->
+                <div class="service-item">
+                    <div class="service-header">
+                        <div class="service-status">
+                            <span class="status-dot service-dot" id="apacheDot"></span>
+                            <i class="fas fa-lock service-icon"></i>
+                            <span class="service-name">Apache</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="apacheToggle" data-service="apache">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="service-actions">
+                        <button class="service-btn" data-service="apache" data-action="menu">
+                            <i class="fas fa-bars"></i> Menu
+                        </button>
+                        <span class="service-port">80/443</span>
+                    </div>
+                </div>
+
+                <!-- MySQL Service -->
+                <div class="service-item">
+                    <div class="service-header">
+                        <div class="service-status">
+                            <span class="status-dot service-dot" id="mysqlDot"></span>
+                            <span class="service-name">MySQL Database</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="mysqlToggle" data-service="mysql">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="service-actions">
+                        <button class="service-btn" data-service="mysql" data-action="menu">
+                            <i class="fas fa-bars"></i> Menu
+                        </button>
+                        <span class="service-port">3306</span>
+                    </div>
+                </div>
+
+                <!-- PHP Version -->
+                <div class="service-item">
+                    <div class="service-header">
+                        <div class="service-status">
+                            <span class="status-dot service-dot" id="phpDot"></span>
+                            <i class="fab fa-php service-icon"></i>
+                            <span class="service-name">PHP Version</span>
+                        </div>
+                    </div>
+                    <div class="service-actions">
+                        <select class="php-select" id="phpVersionSelect">
+                            <option value="8.3.21">8.3.21</option>
+                            <option value="8.2.14">8.2.14</option>
+                            <option value="8.1.27">8.1.27</option>
+                        </select>
+                        <button class="service-btn apply-btn" id="phpApplyBtn">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Redis Service -->
+                <div class="service-item">
+                    <div class="service-header">
+                        <div class="service-status">
+                            <span class="status-dot service-dot" id="redisDot"></span>
+                            <span class="service-name">Redis</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="redisToggle" data-service="redis">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="service-actions">
+                        <button class="service-btn" data-service="redis" data-action="menu">
+                            <i class="fas fa-bars"></i> Menu
+                        </button>
+                        <span class="service-port">6379</span>
+                    </div>
+                </div>
+
+                <!-- Node.js Service -->
+                <div class="service-item">
+                    <div class="service-header">
+                        <div class="service-status">
+                            <span class="status-dot service-dot" id="nodejsDot"></span>
+                            <i class="fab fa-node-js service-icon"></i>
+                            <span class="service-name">Node.js</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="nodejsToggle" data-service="nodejs">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="service-actions">
+                        <button class="service-btn" data-service="nodejs" data-action="menu">
+                            <i class="fas fa-bars"></i> Menu
+                        </button>
+                        <span class="service-port">3000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Console/Content -->
+            <div class="right-panel">
+                <!-- Console Tabs -->
+                <div class="console-tabs">
+                    <button class="console-tab active" data-tab="console">
+                        <i class="fas fa-terminal"></i> Console
+                    </button>
+                    <button class="console-tab" data-tab="logs">
+                        <i class="fas fa-file-alt"></i> Logs
+                    </button>
+                    <button class="console-tab" data-tab="errors">
+                        <i class="fas fa-exclamation-triangle"></i> Errors
+                    </button>
+                    <div class="console-actions">
+                        <button class="icon-btn" id="refreshConsole">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="icon-btn" id="clearConsole">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Console Content -->
+                <div class="console-content" id="consoleContent">
+                    <div class="console-message success">
+                        <span class="console-time">[00:00:00]</span>
+                        <span class="console-icon"><i class="fas fa-check-circle"></i></span>
+                        <span class="console-text">Dockline initialized successfully</span>
+                    </div>
+                </div>
+
+                <!-- View Content (hidden by default) -->
+                <div class="view-content" id="viewContent">
+                    <!-- Content will be dynamically loaded -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot running"></span>
+                <span id="apacheStatus">Apache • Stopped</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot running"></span>
+                <span id="mysqlStatus">MySQL • Stopped</span>
+            </div>
+            <div class="status-item">
+                <span id="phpStatus">PHP 8.3.21</span>
+            </div>
+            <div class="status-item last-update">
+                <span id="lastUpdate">Last update: --:--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Cron Job Modal -->
+    <div class="modal" id="cronModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-clock"></i> Cron Job Manager</h2>
+                <button class="modal-close" id="closeCronModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="cronForm">
+                    <div class="form-group">
+                        <label>Name (optional)</label>
+                        <input type="text" id="cronName" placeholder="My Backup Job">
+                    </div>
+                    <div class="form-group">
+                        <label>Schedule *</label>
+                        <input type="text" id="cronSchedule" placeholder="0 2 * * *" required>
+                        <small>Use standard cron format (e.g. "0 2 * * *" for daily at 2 AM)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Command *</label>
+                        <input type="text" id="cronCommand" placeholder="curl -s http://localhost/cron" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Cron Job
+                    </button>
+                </form>
+                <div class="cron-jobs-list" id="cronJobsList">
+                    <!-- Cron jobs will be listed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Settings</h2>
+                <button class="modal-close" id="closeSettingsModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3><i class="fas fa-sliders-h"></i> General Settings</h3>
+                    <p class="section-subtitle">Configure application preferences</p>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <label>Run at startup</label>
+                            <p>Run the app on system login</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="runAtStartup">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <label>Auto-start Services</label>
+                            <p>Start all services on launch</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autoStartServices" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <label>Add Dockline to path</label>
+                            <p>Add Dockline to User Path Auto</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="addToPath">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <label>Log Retention</label>
+                            <p>Number of days to keep log files</p>
+                        </div>
+                        <input type="number" id="logRetention" value="30" min="1" max="365">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="cancelSettings">Cancel</button>
+                    <button class="btn btn-primary" id="saveSettings">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Debug script - runs first
+        console.log('HTML loaded, checking electronAPI...');
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM Content Loaded');
+            if (typeof window.electronAPI !== 'undefined') {
+                console.log('✅ electronAPI available:', Object.keys(window.electronAPI));
+            } else {
+                console.error('❌ electronAPI NOT available!');
+                document.body.innerHTML = '<div style="padding: 50px; text-align: center;"><h1>❌ electronAPI Bulunamadı</h1><p>Preload script yüklenemedi. Lütfen konsolu kontrol edin.</p></div>';
+            }
+        });
+    </script>
+    <script src="js/app.js"></script>
+    <script src="js/services.js"></script>
+    <script src="js/console.js"></script>
+    <script src="js/cron.js"></script>
+    <script src="js/settings.js"></script>
+</body>
+</html>
+

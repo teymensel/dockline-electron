@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dockline Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #ffffff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        .status-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .status-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .info { color: #3b82f6; }
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #7c3aed;
+        }
+        #console {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .log {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Dockline - Test Sayfası</h1>
+        
+        <div class="status-box">
+            <h2>Durum Kontrolü</h2>
+            <div class="status-item" id="electronAPIStatus">
+                <strong>electronAPI:</strong> <span id="apiStatus">Kontrol ediliyor...</span>
+            </div>
+            <div class="status-item" id="windowStatus">
+                <strong>Window:</strong> <span class="success">✅ Yüklendi</span>
+            </div>
+            <div class="status-item" id="preloadStatus">
+                <strong>Preload Script:</strong> <span id="preloadStatusText">Kontrol ediliyor...</span>
+            </div>
+        </div>
+
+        <div class="status-box">
+            <h2>Test Butonları</h2>
+            <button onclick="testServiceStatus()">Servis Durumunu Test Et</button>
+            <button onclick="testSettings()">Ayarları Test Et</button>
+            <button onclick="testSystemStats()">Sistem İstatistiklerini Test Et</button>
+            <button onclick="clearConsole()">Konsolu Temizle</button>
+        </div>
+
+        <div class="status-box">
+            <h2>Console Log</h2>
+            <div id="console"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const logEl = document.createElement('div');
+            logEl.className = 'log';
+            const time = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : '#3b82f6';
+            logEl.innerHTML = `<span style="color: ${color}">[${time}]</span> ${message}`;
+            console.appendChild(logEl);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+        }
+
+        // Check electronAPI
+        window.addEventListener('DOMContentLoaded', () => {
+            log('DOM yüklendi', 'success');
+            
+            if (typeof window.electronAPI !== 'undefined') {
+                document.getElementById('apiStatus').innerHTML = '<span class="success">✅ Mevcut</span>';
+                document.getElementById('preloadStatusText').innerHTML = '<span class="success">✅ Yüklendi</span>';
+                log('electronAPI mevcut: ' + Object.keys(window.electronAPI).join(', '), 'success');
+            } else {
+                document.getElementById('apiStatus').innerHTML = '<span class="error">❌ Bulunamadı</span>';
+                document.getElementById('preloadStatusText').innerHTML = '<span class="error">❌ Yüklenemedi</span>';
+                log('electronAPI bulunamadı!', 'error');
+            }
+        });
+
+        async function testServiceStatus() {
+            log('Servis durumu test ediliyor...', 'info');
+            try {
+                if (!window.electronAPI) {
+                    log('electronAPI mevcut değil!', 'error');
+                    return;
+                }
+                const status = await window.electronAPI.service.getStatus();
+                log('Servis durumu alındı: ' + JSON.stringify(status, null, 2), 'success');
+            } catch (error) {
+                log('Hata: ' + error.message, 'error');
+            }
+        }
+
+        async function testSettings() {
+            log('Ayarlar test ediliyor...', 'info');
+            try {
+                if (!window.electronAPI) {
+                    log('electronAPI mevcut değil!', 'error');
+                    return;
+                }
+                const settings = await window.electronAPI.settings.get();
+                log('Ayarlar alındı: ' + JSON.stringify(settings, null, 2), 'success');
+            } catch (error) {
+                log('Hata: ' + error.message, 'error');
+            }
+        }
+
+        async function testSystemStats() {
+            log('Sistem istatistikleri test ediliyor...', 'info');
+            try {
+                if (!window.electronAPI) {
+                    log('electronAPI mevcut değil!', 'error');
+                    return;
+                }
+                const stats = await window.electronAPI.system.getStats();
+                log('Sistem istatistikleri: ' + JSON.stringify(stats, null, 2), 'success');
+            } catch (error) {
+                log('Hata: ' + error.message, 'error');
+            }
+        }
+
+        // Console log'ları yakala
+        const originalLog = console.log;
+        const originalError = console.error;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            log(args.join(' '), 'info');
+        };
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            log(args.join(' '), 'error');
+        };
+    </script>
+</body>
+</html>
+
+
+

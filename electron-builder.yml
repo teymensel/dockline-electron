@@ -1,0 +1,57 @@
+appId: com.dockline.app
+productName: Dockline
+directories:
+  output: dist
+  buildResources: build
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: assets/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  installerHeaderIcon: assets/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Dockline
+  installerLanguages:
+    - en_US
+    - tr_TR
+  multiLanguageInstaller: true
+  displayLanguageSelector: true
+  menuCategory: Development
+  artifactName: Dockline-Setup-${version}.exe
+
+portable:
+  artifactName: Dockline-Portable-${version}.exe
+
+files:
+  - src/**/*
+  - assets/**/*
+  - package.json
+  - "!node_modules/**/*"
+  - "!**/*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj}"
+  - "!.editorconfig"
+  - "!.git"
+  - "!.gitignore"
+  - "!.vscode"
+  - "!dist"
+  - "!build"
+
+extraFiles:
+  - from: build/bin
+    to: bin
+    filter:
+      - "**/*"
+
+

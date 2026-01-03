@@ -1,0 +1,105 @@
+{
+  "name": "dockline",
+  "version": "1.0.0",
+  "description": "Modern local development environment - A powerful alternative to XAMPP and Laragon",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:installer": "node build/create-installer.js && electron-builder --win --x64 --config.forceCodeSigning=false --config.win.sign=null",
+    "build:portable": "electron-builder --win portable --x64",
+    "build:all": "npm run build:installer && npm run build:portable",
+    "build:portable-package": "node build/create-portable-package.js",
+    "build:cross-platform": "node build/create-portable-package.js && build/create-cross-platform-installer.bat",
+    "build:clean": "Remove-Item -Path dist -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item -Path \"$env:LOCALAPPDATA\\electron-builder\\Cache\" -Recurse -Force -ErrorAction SilentlyContinue",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "keywords": [
+    "local-development",
+    "apache",
+    "mysql",
+    "php",
+    "nodejs",
+    "redis",
+    "electron"
+  ],
+  "author": "Dockline Team",
+  "license": "PROPRIETARY",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-cron": "^3.0.3",
+    "systeminformation": "^5.21.20",
+    "axios": "^1.6.2",
+    "electron-updater": "^6.1.7"
+  },
+  "build": {
+    "appId": "com.dockline.app",
+    "productName": "Dockline",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "forceCodeSigning": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "sign": false,
+      "signDlls": false,
+      "signingHashAlgorithms": []
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dockline",
+      "installerLanguages": ["en_US", "tr_TR"],
+      "multiLanguageInstaller": true,
+      "displayLanguageSelector": true,
+      "menuCategory": "Development",
+      "artifactName": "Dockline-Setup-${version}.exe",
+      "warningsAsErrors": false
+    },
+    "portable": {
+      "artifactName": "Dockline-Portable.exe"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "extraFiles": [
+      {
+        "from": "build/bin",
+        "to": "bin",
+        "filter": ["**/*"]
+      }
+    ]
+  }
+}
+
+
